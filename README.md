@@ -32,6 +32,32 @@ ProConnect is a full-stack MERN application that combines a professional profile
 - **Notifications:** persisted notifications for connection activity, likes, comments, and messages, with real-time delivery and navigation dots for new messages and notifications.
 - **Build With Me:** create collaboration projects, request to join, review requests, and update project status.
 
+## Screenshots
+
+### Home
+
+![ProConnect Home](./screenshots/proconnect-home-full.png)
+
+### Network
+
+![ProConnect Network](./screenshots/proconnect-network-full.png)
+
+### Build With Me
+
+![ProConnect Build With Me](./screenshots/proconnect-build-full.png)
+
+### Messages
+
+![ProConnect Messages](./screenshots/proconnect-messages-full.png)
+
+### Notifications
+
+![ProConnect Notifications](./screenshots/proconnect-notifications-full.png)
+
+### Profile
+
+![ProConnect Profile](./screenshots/proconnect-profile-full.png)
+
 ## 3. System Architecture
 
 ```mermaid
@@ -106,6 +132,13 @@ ProConnect/
 │   ├── index.html
 │   ├── vite.config.js
 │   └── package.json
+├── screenshots/
+│   ├── proconnect-home-full.png
+│   ├── proconnect-network-full.png
+│   ├── proconnect-build-full.png
+│   ├── proconnect-messages-full.png
+│   ├── proconnect-notifications-full.png
+│   └── proconnect-profile-full.png
 └── .gitignore
 ```
 
