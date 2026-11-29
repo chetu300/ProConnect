@@ -36,27 +36,27 @@ ProConnect is a full-stack MERN application that combines a professional profile
 
 ### Home
 
-![ProConnect Home](./screenshots/proconnect-home-full.png)
+<img src="./screenshots/proconnect-home-full.png" alt="ProConnect Home" width="800">
 
 ### Network
 
-![ProConnect Network](./screenshots/proconnect-network-full.png)
+<img src="./screenshots/proconnect-network-full.png" alt="ProConnect Network" width="800">
 
 ### Build With Me
 
-![ProConnect Build With Me](./screenshots/proconnect-build-full.png)
+<img src="./screenshots/proconnect-build-full.png" alt="ProConnect Build With Me" width="800">
 
 ### Messages
 
-![ProConnect Messages](./screenshots/proconnect-messages-full.png)
+<img src="./screenshots/proconnect-messages-full.png" alt="ProConnect Messages" width="800">
 
 ### Notifications
 
-![ProConnect Notifications](./screenshots/proconnect-notifications-full.png)
+<img src="./screenshots/proconnect-notifications-full.png" alt="ProConnect Notifications" width="800">
 
 ### Profile
 
-![ProConnect Profile](./screenshots/proconnect-profile-full.png)
+<img src="./screenshots/proconnect-profile-full.png" alt="ProConnect Profile" width="800">
 
 ## 3. System Architecture
 
