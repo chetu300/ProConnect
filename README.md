@@ -1,6 +1,6 @@
 # ProConnect
 
-## 1. About ProConnect
+## About ProConnect
 
 ProConnect is a professional networking platform where people can showcase their experience, build meaningful connections, share industry updates, and collaborate on projects. With professional profiles, a social feed, real-time messaging, and a dedicated collaboration space, it brings networking and teamwork together in one place.
 
@@ -15,14 +15,27 @@ ProConnect is a professional networking platform where people can showcase their
 [![React](https://img.shields.io/badge/React-19.1.0-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-7.0.4-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.1.11-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-5.1.0-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![Mongoose](https://img.shields.io/badge/Mongoose-8.16.4-880000?logo=mongoose&logoColor=white)](https://mongoosejs.com/)
 [![Socket.IO](https://img.shields.io/badge/Socket.IO-4.8.1-010101?logo=socketdotio&logoColor=white)](https://socket.io/)
+[![Google OAuth](https://img.shields.io/badge/Google_OAuth-4285F4?logo=google&logoColor=white)](https://developers.google.com/identity)
+[![Cloudinary](https://img.shields.io/badge/Cloudinary-3448C5?logo=cloudinary&logoColor=white)](https://cloudinary.com/)
+[![Docker Compose](https://img.shields.io/badge/Docker_Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
+[![Nginx](https://img.shields.io/badge/Nginx-009639?logo=nginx&logoColor=white)](https://nginx.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-## 2. Overview & Key Features
+## Tech Stack
 
-ProConnect is a full-stack MERN application that combines a professional profile and social feed with networking, messaging, and project collaboration. The frontend is a React single-page app; the backend exposes a versioned Express API backed by MongoDB and Mongoose.
+- **Frontend:** React, React Router, Vite, Tailwind CSS, DaisyUI, TanStack Query, Axios, Socket.IO Client, Google OAuth, Lucide, and jsPDF.
+- **Backend:** Node.js, Express, MongoDB, Mongoose, Socket.IO, Google Auth Library, JWT, bcryptjs, CORS, cookie-parser, express-rate-limit, and dotenv.
+- **Image uploads:** Cloudinary stores profile, banner, and post images.
+- **Tooling:** npm, Vite React/Tailwind plugins, and Nodemon for development.
+- **Docker images:** `mongo:8` for MongoDB, `node:22-alpine` for the API and frontend build stage, and `nginx:alpine` to serve the frontend and proxy API/Socket.IO traffic. Docker Compose orchestrates the services; MongoDB data persists in a named volume.
+- **Deployment:** Vercel for the frontend and Render for the API.
+
+## Features
 
 - **Authentication:** email/password signup and login, Google Sign-In, JWT sessions in an HttpOnly cookie, and logout.
 - **Professional profiles:** editable headline, bio, skills, experience, education, and projects; profile and banner image uploads; client-generated PDF resume.
@@ -58,156 +71,139 @@ ProConnect is a full-stack MERN application that combines a professional profile
 
 <img src="./screenshots/proconnect-profile-full.png" alt="ProConnect Profile" width="800">
 
-## 3. System Architecture
+## Database Schema
+
+MongoDB documents use ObjectIds and timestamps. Collection names use Mongoose's default pluralization.
 
 ```mermaid
-flowchart LR
-    Browser["React client<br/>Vite"]
-    API["Express API<br/>+ Socket.IO"]
-    DB[("MongoDB<br/>Mongoose models")]
-    Google["Google Identity"]
-    Cloudinary["Cloudinary"]
-    Browser -->|"REST / JSON<br/>HttpOnly JWT cookie"| API
-    Browser <-->|"Socket.IO<br/>cookie-authenticated events"| API
-    API <-->|"Mongoose queries"| DB
-    Browser -->|"Google ID credential"| API
-    API -->|"Verify ID token"| Google
-    API -->|"Upload profile, banner,<br/>and post images"| Cloudinary
+erDiagram
+    USER {
+        ObjectId id PK
+        String name
+        String username UK
+        String email UK
+        String password
+        String headline
+        String about
+        Array skills
+        Array experience
+        Array education
+        Array projects
+        String profileImage
+        String bannerImage
+    }
+    POST {
+        ObjectId id PK
+        ObjectId author FK
+        String text
+        String image
+        Array likes
+        Array comments
+    }
+    COMMENT {
+        ObjectId user FK
+        String text
+    }
+    CONNECTION {
+        ObjectId id PK
+        ObjectId sender FK
+        ObjectId receiver FK
+        String status
+    }
+    MESSAGE {
+        ObjectId id PK
+        ObjectId sender FK
+        ObjectId receiver FK
+        String text
+        Boolean isRead
+    }
+    NOTIFICATION {
+        ObjectId id PK
+        ObjectId recipient FK
+        ObjectId sender FK
+        String type
+        String message
+        ObjectId relatedPost FK
+        Boolean isRead
+    }
+    TEAM_PROJECT {
+        ObjectId id PK
+        ObjectId owner FK
+        String title
+        String description
+        Array rolesNeeded
+        Array skills
+        String status
+        Array teamMembers
+        Array requests
+    }
+    JOIN_REQUEST {
+        ObjectId user FK
+        String message
+        String status
+    }
+    USER ||--o{ POST : authors
+    USER }o--o{ POST : likes
+    POST ||--o{ COMMENT : embeds
+    USER ||--o{ COMMENT : writes
+    USER ||--o{ CONNECTION : sends
+    USER ||--o{ CONNECTION : receives
+    USER ||--o{ MESSAGE : sends
+    USER ||--o{ MESSAGE : receives
+    USER ||--o{ NOTIFICATION : receives
+    USER ||--o{ NOTIFICATION : sends
+    POST o|--o{ NOTIFICATION : related_post
+    USER ||--o{ TEAM_PROJECT : owns
+    USER }o--o{ TEAM_PROJECT : team_member
+    TEAM_PROJECT ||--o{ JOIN_REQUEST : embeds
+    USER ||--o{ JOIN_REQUEST : requests
 ```
 
-The API is mounted at `/api/v1`. The Express HTTP server and Socket.IO server share the backend process. The client sends the JWT cookie with credentialed requests; the backend validates it for protected REST routes and Socket.IO connections.
+`COMMENT` and `JOIN_REQUEST` are embedded subdocuments. Connection status is `pending`, `accepted`, or `rejected`; project status is `idea`, `building`, or `launched`.
 
-## 4. Database Schema & Relationships
+## API Reference
 
-All records use MongoDB ObjectIds. The following are the Mongoose models; MongoDB collection names use Mongoose's default pluralization.
+All endpoints are prefixed with `/api/v1`. Protected endpoints require the JWT `token` HttpOnly cookie.
 
-| Model / collection | Key fields | Relationships and notes |
-| --- | --- | --- |
-| `User` / `users` | `name`, unique `username`, unique `email`, `password`, `headline`, `about`, `skills`, `profileImage`, `bannerImage`, timestamps | `experience`, `education`, and `projects` are embedded profile subdocuments. |
-| `Post` / `posts` | `text`, `image`, timestamps | `author` references `User`; `likes` is an array of `User` references; `comments` are embedded subdocuments with a `User` reference and timestamps. |
-| `Connection` / `connections` | `sender`, `receiver`, `status` (`pending`, `accepted`, `rejected`), timestamps | `sender` and `receiver` reference `User`. |
-| `Message` / `messages` | `sender`, `receiver`, `text`, `isRead`, timestamps | Both participants reference `User`. |
-| `Notification` / `notifications` | `recipient`, `sender`, `type`, `message`, `relatedPost`, `isRead`, timestamps | `recipient` and `sender` reference `User`; optional `relatedPost` references `Post`. |
-| `TeamProject` / `teamprojects` | `title`, `description`, `rolesNeeded`, `skills`, `status`, timestamps | `owner` and `teamMembers` reference `User`; join requests are embedded subdocuments with a `User` reference and status. |
-
-`TeamProject.status` is `idea`, `building`, or `launched`; join requests use `pending`, `accepted`, or `declined`. `Notification.type` is `connection`, `like`, `comment`, or `message`.
-
-## 5. Folder Structure
-
-```text
-ProConnect/
-├── backend/
-│   ├── config/                 # MongoDB, Cloudinary, Socket.IO, env loading
-│   ├── controllers/
-│   │   ├── auth/
-│   │   ├── connection/
-│   │   ├── message/
-│   │   ├── notification/
-│   │   ├── post/
-│   │   ├── teamup/
-│   │   └── user/
-│   ├── middleware/             # JWT cookie authentication
-│   ├── models/                  # Mongoose schemas
-│   ├── routes/                  # Express route modules
-│   ├── utils/                  # JWT, notifications
-│   ├── .env.example
-│   ├── server.js
-│   └── package.json
-├── frontend/
-│   ├── src/
-│   │   ├── assets/
-│   │   ├── components/
-│   │   │   ├── chat/
-│   │   │   ├── layout/
-│   │   │   ├── network/
-│   │   │   ├── post/
-│   │   │   └── profile/
-│   │   ├── context/             # Auth and Socket.IO providers
-│   │   ├── lib/                 # Axios client
-│   │   ├── pages/
-│   │   ├── utils/               # Resume PDF generation
-│   │   ├── App.jsx
-│   │   ├── main.jsx
-│   │   └── styles.css
-│   ├── index.html
-│   ├── vite.config.js
-│   └── package.json
-├── screenshots/
-│   ├── proconnect-home-full.png
-│   ├── proconnect-network-full.png
-│   ├── proconnect-build-full.png
-│   ├── proconnect-messages-full.png
-│   ├── proconnect-notifications-full.png
-│   └── proconnect-profile-full.png
-└── .gitignore
-```
-
-## 6. API Endpoints Reference
-
-All endpoints are prefixed with `/api/v1`. Protected endpoints require a valid JWT in the `token` HttpOnly cookie.
-
-| Method | Endpoint | Auth required | Description |
+| Method | Endpoint | Auth | Description |
 | --- | --- | :---: | --- |
 | `GET` | `/api/v1/health` | No | API health check. |
-| `POST` | `/api/v1/auth/signup` | No | Create an account and start a session. |
-| `POST` | `/api/v1/auth/login` | No | Validate credentials and start a session. |
-| `POST` | `/api/v1/auth/google` | No | Verify a Google ID credential and start a session. |
-| `POST` | `/api/v1/auth/logout` | No | Clear the session cookie. |
-| `GET` | `/api/v1/auth/me` | Yes | Return the authenticated user's profile. |
-| `GET` | `/api/v1/users/suggestions` | Yes | List suggested users not already connected or in a connection request. |
-| `GET` | `/api/v1/users/:username` | Yes | Fetch a profile by username. |
-| `PATCH` | `/api/v1/users/me` | Yes | Update the current user's profile and upload profile/banner images. |
-| `GET` | `/api/v1/posts` | Yes | Fetch a feed page (20 posts per page; `page` query parameter). |
-| `POST` | `/api/v1/posts` | Yes | Create a text and/or image post. |
-| `POST` | `/api/v1/posts/:postId/like` | Yes | Toggle the authenticated user's like on a post. |
-| `POST` | `/api/v1/posts/:postId/comments` | Yes | Add a comment to a post. |
-| `DELETE` | `/api/v1/posts/:postId` | Yes | Delete a post owned by the authenticated user. |
-| `GET` | `/api/v1/connections` | Yes | List accepted connections and sent/received pending requests. |
+| `POST` | `/api/v1/auth/signup` | No | Create an account. |
+| `POST` | `/api/v1/auth/login` | No | Log in with email and password. |
+| `POST` | `/api/v1/auth/google` | No | Sign in with Google OAuth. |
+| `POST` | `/api/v1/auth/logout` | No | End the session. |
+| `GET` | `/api/v1/auth/me` | Yes | Get the current user's profile. |
+| `GET` | `/api/v1/users/suggestions` | Yes | Get connection suggestions. |
+| `GET` | `/api/v1/users/:username` | Yes | Get a user profile. |
+| `PATCH` | `/api/v1/users/me` | Yes | Update profile and images. |
+| `GET` | `/api/v1/posts` | Yes | Get a paginated feed. |
+| `POST` | `/api/v1/posts` | Yes | Create a post. |
+| `POST` | `/api/v1/posts/:postId/like` | Yes | Toggle a like. |
+| `POST` | `/api/v1/posts/:postId/comments` | Yes | Add a comment. |
+| `DELETE` | `/api/v1/posts/:postId` | Yes | Delete an owned post. |
+| `GET` | `/api/v1/connections` | Yes | List connections and requests. |
 | `POST` | `/api/v1/connections/:userId/request` | Yes | Send a connection request. |
-| `PATCH` | `/api/v1/connections/:requestId/accept` | Yes | Accept a received pending request. |
-| `PATCH` | `/api/v1/connections/:requestId/reject` | Yes | Reject a received pending request. |
-| `GET` | `/api/v1/messages/:userId` | Yes | Fetch the latest 100 messages with an accepted connection. |
-| `POST` | `/api/v1/messages/:userId` | Yes | Send a message to an accepted connection. |
-| `GET` | `/api/v1/notifications` | Yes | Fetch the latest 50 notifications for the current user. |
-| `PATCH` | `/api/v1/notifications/:notificationId/read` | Yes | Mark one of the current user's notifications as read. |
+| `PATCH` | `/api/v1/connections/:requestId/accept` | Yes | Accept a request. |
+| `PATCH` | `/api/v1/connections/:requestId/reject` | Yes | Reject a request. |
+| `GET` | `/api/v1/messages/:userId` | Yes | Get messages with a connection. |
+| `POST` | `/api/v1/messages/:userId` | Yes | Send a message. |
+| `GET` | `/api/v1/notifications` | Yes | List notifications. |
+| `PATCH` | `/api/v1/notifications/:notificationId/read` | Yes | Mark a notification as read. |
 | `GET` | `/api/v1/team-projects` | Yes | List collaboration projects. |
-| `POST` | `/api/v1/team-projects` | Yes | Create a collaboration project. |
+| `POST` | `/api/v1/team-projects` | Yes | Create a project. |
+| `PATCH` | `/api/v1/team-projects/:projectId` | Yes | Update a project. |
+| `DELETE` | `/api/v1/team-projects/:projectId` | Yes | Delete a project. |
 | `POST` | `/api/v1/team-projects/:projectId/requests` | Yes | Request to join a project. |
-| `PATCH` | `/api/v1/team-projects/:projectId/status` | Yes | Update a project status (owner only). |
-| `PATCH` | `/api/v1/team-projects/:projectId/requests/:requestId` | Yes | Accept or decline a join request (owner only). |
+| `PATCH` | `/api/v1/team-projects/:projectId/status` | Yes | Update project status. |
+| `PATCH` | `/api/v1/team-projects/:projectId/requests/:requestId` | Yes | Review a join request. |
 
-The authenticated Socket.IO connection uses the same cookie. The backend emits `newMessage` and `newNotification` events to the recipient's user room.
+## Environment Variables
 
-## 7. Environment Variables
+Copy `backend/.env.example` to `backend/.env`. Set `MONGO_URI` and a strong `JWT_SECRET`; `CLIENT_URL` should match the frontend origin. Google OAuth is supported: set `GOOGLE_CLIENT_ID` in the backend and the same value as `VITE_GOOGLE_CLIENT_ID` in the frontend to enable sign-in. Cloudinary credentials enable image uploads. Frontend `VITE_` values are public in the built client and must not contain secrets.
 
-Copy `backend/.env.example` to `backend/.env`. The backend loads that file directly, and Vite is configured to read frontend `VITE_` variables from the same directory. Replace placeholders locally; do not commit real credentials.
+## Local Development
 
-| Variable | Used by | Description | Example |
-| --- | --- | --- | --- |
-| `PORT` | Backend | Express/Socket.IO listening port. Defaults to `5000` in code. | `5001` |
-| `MONGO_URI` | Backend | MongoDB connection string. | `mongodb://127.0.0.1:27017/proconnect` |
-| `JWT_SECRET` | Backend | Secret used to sign and verify session JWTs. Use a long, unique random value. | `replace-with-a-long-random-secret` |
-| `CLIENT_URL` | Backend | Allowed frontend origin for CORS and Socket.IO. | `http://localhost:5173` |
-| `NODE_ENV` | Backend | Controls production cookie security and production origin handling. Not set in the example file. | `development` |
-| `GOOGLE_CLIENT_ID` | Backend | OAuth audience used to verify Google ID tokens. | `your-google-oauth-client-id.apps.googleusercontent.com` |
-| `VITE_GOOGLE_CLIENT_ID` | Frontend | Enables Google Sign-In and configures the client-side Google provider. Use the same client ID as `GOOGLE_CLIENT_ID`. | `your-google-oauth-client-id.apps.googleusercontent.com` |
-| `VITE_API_URL` | Frontend | Base URL for the Axios API client. | `http://localhost:5001/api/v1` |
-| `VITE_SOCKET_URL` | Frontend | Backend origin for Socket.IO. Set it to the same host/port as the API. | `http://localhost:5001` |
-| `CLOUDINARY_CLOUD_NAME` | Backend | Cloudinary cloud name for image uploads. | `your-cloud-name` |
-| `CLOUDINARY_API_KEY` | Backend | Cloudinary API key. | `your-api-key` |
-| `CLOUDINARY_API_SECRET` | Backend | Cloudinary API secret. | `your-api-secret` |
-Google credentials are needed for Google Sign-In; Cloudinary credentials are needed for image uploads. The frontend's `VITE_` values are included in the client bundle, so never put secrets in them.
-
-## 8. Local Setup & Installation
-
-### Prerequisites
-
-- Node.js and npm. The repository does not pin an exact Node.js engine version.
-- A MongoDB instance, local or hosted.
-- Cloudinary credentials for image uploads.
-- Google OAuth client ID for Google Sign-In (optional).
-
-### Install and configure
+Requires Node.js, npm, and MongoDB.
 
 ```bash
 git clone https://github.com/chetu300/ProConnect.git
@@ -215,83 +211,68 @@ cd ProConnect
 cp backend/.env.example backend/.env
 ```
 
-Edit `backend/.env` with your MongoDB URI and a strong `JWT_SECRET`. Configure optional integrations as needed. The example uses port `5001` for the backend and `5173` for the Vite frontend.
+Set `MONGO_URI` and `JWT_SECRET` in `backend/.env`.
 
-Install dependencies in each package:
-
-```bash
-cd backend
-npm ci
-```
-
-In a second terminal opened at the repository root:
+Install dependencies:
 
 ```bash
-cd frontend
-npm ci
+cd backend && npm ci
+cd ../frontend && npm ci
 ```
 
-### Run the application
-
-Start the backend from `backend/`:
+Run the API and frontend in separate terminals:
 
 ```bash
-npm run dev
+cd backend && npm run dev
 ```
-
-Start the frontend from `frontend/`:
 
 ```bash
-npm run dev
+cd frontend && npm run dev
 ```
 
-Vite prints the local URL when it starts. The backend health endpoint is `http://localhost:5001/api/v1/health` with the example configuration. For a production frontend bundle, run `npm run build` from `frontend/`; `npm start` from `backend/` starts the API without Nodemon.
+The frontend runs at `http://localhost:5173`; the API health check is at `http://localhost:5001/api/v1/health`.
 
-**Docker:** No Dockerfile or Docker Compose configuration is included in the repository.
+### Run with Docker Compose
 
-## 9. Deploy to Vercel & Render
+Docker Compose starts MongoDB, the API, and a production-built frontend. Install Docker with the Compose plugin and make sure the Docker daemon is running.
 
-The repository includes a Render Blueprint for the API and a Vercel SPA rewrite for the React client. Deploy the frontend once first to obtain its URL; finish the Vercel environment configuration after Render provides the API URL.
+Create the backend environment file and replace the placeholder `JWT_SECRET` with a strong, unique value. Compose supplies the MongoDB URL and frontend origin:
 
-### Create the frontend project on Vercel
+```bash
+cp backend/.env.example backend/.env
+```
 
-1. Import this GitHub repository into Vercel and set **Root Directory** to `frontend`.
-2. Use the Vite defaults: build command `npm run build` and output directory `dist`. `frontend/vercel.json` routes client-side pages to the SPA entry point.
-3. Deploy once to obtain the production frontend URL. API-dependent features will work after the backend and environment variables are configured.
+Start the services from the repository root:
 
-### Deploy the backend to Render
+```bash
+docker compose up --build
+```
 
-1. Import this GitHub repository into Render as a Blueprint and select the root `render.yaml`.
-2. Provide `MONGO_URI` and set `CLIENT_URL` to the Vercel production origin. The Blueprint selects Render's free web-service plan and generates `JWT_SECRET`; the service uses `backend/`, runs `npm ci` and `npm start`, and checks `/api/v1/health`.
-3. After deployment, note the Render service URL, for example `https://proconnect-api.onrender.com`.
-4. Add optional backend variables in Render for Google Sign-In (`GOOGLE_CLIENT_ID`) and Cloudinary image uploads.
+Open the app at `http://localhost:5173`. Check the API at `http://localhost:5001/api/v1/health`.
 
-### Connect the frontend and API
+MongoDB data persists in the `mongo-data` volume. Stop the services with `docker compose down`; remove the database volume as well with `docker compose down --volumes`.
 
-Set these Vercel environment variables for Production:
+To enable Google Sign-In in Docker, set `VITE_GOOGLE_CLIENT_ID` in a root `.env` file and the matching `GOOGLE_CLIENT_ID` in `backend/.env`, then rebuild. Set Cloudinary credentials in `backend/.env` to enable image uploads.
 
-| Variable | Value |
-| --- | --- |
-| `VITE_API_URL` | `https://<render-service>.onrender.com/api/v1` |
-| `VITE_SOCKET_URL` | `https://<render-service>.onrender.com` |
-| `VITE_GOOGLE_CLIENT_ID` | Google OAuth client ID (optional; match the backend `GOOGLE_CLIENT_ID`) |
+## Deployment
 
-Redeploy the frontend after setting variables. Add the Vercel origin to Google OAuth's authorized JavaScript origins if Google Sign-In is enabled.
+The repo includes a Vercel SPA rewrite and Render Blueprint (`render.yaml`).
 
-The backend sets production cookies to `Secure` and `SameSite=None` so credentialed API and Socket.IO requests can work across the Vercel and Render origins. Browsers that block third-party cookies can still prevent sign-in on provider subdomains; custom frontend/API domains under the same registrable domain are recommended for reliable cookie behavior. Keep `CLIENT_URL` set to the exact frontend origin, and configure MongoDB Atlas network access for the Render service.
+1. Deploy `frontend/` to Vercel with build command `npm run build` and output directory `dist`.
+2. Deploy `render.yaml` to Render. Set `MONGO_URI` and the Vercel origin as `CLIENT_URL`; Render generates `JWT_SECRET`.
+3. Set these Vercel production variables, then redeploy:
 
-Render's free web services spin down after 15 minutes without traffic and can take about a minute to wake up. This free-tier setup is suitable for a demo, not production workloads.
+   | Variable | Value |
+   | --- | --- |
+   | `VITE_API_URL` | `https://<render-service>.onrender.com/api/v1` |
+   | `VITE_SOCKET_URL` | `https://<render-service>.onrender.com` |
+   | `VITE_GOOGLE_CLIENT_ID` | Google OAuth client ID (optional) |
 
-## 10. Security & Performance Highlights
+Add optional Google and Cloudinary credentials to Render. Allow the Render service to connect to MongoDB. Production cookies require HTTPS; custom frontend/API domains under the same parent domain are recommended.
 
-- Passwords are hashed with `bcryptjs` using 10 salt rounds. JWTs are stored in an HttpOnly cookie with a seven-day expiry; cookies are `Secure` in production and use `SameSite=None` for the cross-origin Vercel/Render deployment.
-- Protected REST routes and Socket.IO connections verify the session JWT. Profile and auth responses exclude the password field.
-- Google ID tokens are verified server-side against the configured client ID.
-- CORS is restricted to the configured client origin, allows credentials, and permits localhost origins during development. JSON request bodies are limited to 5 MB.
-- API requests are limited to 300 per IP every 15 minutes; signup, login, and Google sign-in share a stricter limit of 10 unsuccessful attempts per IP in the same window. Rate-limit responses use HTTP 429 and include standard `RateLimit` headers.
-- Cloudinary handles image storage; JWT secrets remain server-side.
-- MongoDB indexes support connection lookups (including a unique sender/receiver pair) and message conversation/read-state queries.
-- **Production hardening:** Helmet is not configured; review additional security headers as part of a production deployment review.
+## Security
+
+Passwords are hashed; JWTs use HttpOnly cookies. Protected routes verify sessions, CORS and rate limits are configured, and image uploads use Cloudinary. Review production security headers before public deployment.
 
 ## License
 
