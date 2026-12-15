@@ -71,6 +71,10 @@ ProConnect is a professional networking platform where people can showcase their
 
 <img src="./screenshots/proconnect-profile-full.png" alt="ProConnect Profile" width="800">
 
+### Resume Download
+
+<img src="./screenshots/proconnect-resume-download-full.png" alt="Downloaded ProConnect resume preview" width="800">
+
 ## Database Schema
 
 MongoDB documents use ObjectIds and timestamps. Collection names use Mongoose's default pluralization.
