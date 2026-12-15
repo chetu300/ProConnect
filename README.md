@@ -8,7 +8,7 @@ ProConnect is a professional networking platform where people can showcase their
 
 **Developer:** Chetna Singh
 
-**Live app:** [ProConnect](https://proconnect-livid.vercel.app/login)
+**Live app:** [ProConnect](https://proconnect-livid.vercel.app/login) · **Demo video:** [Watch the demo](./videos/proconnect-demo.mp4)
 
 **Source code:** [GitHub repository](https://github.com/chetu300/ProConnect)
 
